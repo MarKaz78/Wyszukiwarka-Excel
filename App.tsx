@@ -1,0 +1,170 @@
+import React, { useState, useMemo, useCallback } from 'react';
+import { ExcelRow } from './types';
+import FileUpload from './components/FileUpload';
+import DataTable from './components/DataTable';
+import SearchBar from './components/SearchBar';
+import DetailsModal from './components/DetailsModal';
+import { FileSpreadsheetIcon, SearchIcon, TableIcon, UploadCloudIcon } from './components/Icons';
+
+// This makes TypeScript aware of the XLSX object from the CDN
+declare var XLSX: any;
+
+const App: React.FC = () => {
+  const [data, setData] = useState<ExcelRow[]>([]);
+  const [headers, setHeaders] = useState<string[]>([]);
+  const [searchTerm, setSearchTerm] = useState<string>('');
+  const [searchColumn, setSearchColumn] = useState<string>('all'); // 'all' means all columns
+  const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [fileName, setFileName] = useState<string>('');
+  const [selectedRow, setSelectedRow] = useState<ExcelRow | null>(null);
+
+  const handleFileProcessed = useCallback((file: File) => {
+    setIsLoading(true);
+    setError(null);
+    setFileName(file.name);
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const fileData = e.target?.result;
+        if (!fileData) {
+            throw new Error("Nie udało się odczytać pliku.");
+        }
+        const workbook = XLSX.read(fileData, { type: 'binary' });
+        const sheetName = workbook.SheetNames[0];
+        const worksheet = workbook.Sheets[sheetName];
+        const jsonData: ExcelRow[] = XLSX.utils.sheet_to_json(worksheet);
+
+        if (jsonData.length === 0) {
+            throw new Error("Plik Excel jest pusty lub ma nieprawidłowy format.");
+        }
+        
+        setData(jsonData);
+        setHeaders(Object.keys(jsonData[0]));
+        setSearchTerm(''); // Reset search on new file
+        setSearchColumn('all'); // Reset column selection
+      } catch (err) {
+        setError('Błąd podczas przetwarzania pliku. Upewnij się, że jest to prawidłowy plik Excel.');
+        console.error(err);
+        // Reset state on error
+        setData([]);
+        setHeaders([]);
+        setFileName('');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    reader.onerror = () => {
+        setError('Nie udało się odczytać pliku.');
+        setIsLoading(false);
+    }
+    reader.readAsBinaryString(file);
+  }, []);
+
+  const filteredData = useMemo(() => {
+    if (!searchTerm) {
+      return data;
+    }
+    const lowercasedFilter = searchTerm.toLowerCase();
+    
+    return data.filter((row) => {
+      if (searchColumn === 'all') {
+        return Object.values(row).some((value) =>
+          String(value).toLowerCase().includes(lowercasedFilter)
+        );
+      } else {
+        const cellValue = row[searchColumn];
+        return cellValue !== undefined && cellValue !== null && String(cellValue).toLowerCase().includes(lowercasedFilter);
+      }
+    });
+  }, [data, searchTerm, searchColumn]);
+  
+  const resetState = () => {
+      setData([]);
+      setHeaders([]);
+      setSearchTerm('');
+      setSearchColumn('all');
+      setError(null);
+      setIsLoading(false);
+      setFileName('');
+      setSelectedRow(null);
+  }
+
+  const handleRowClick = (row: ExcelRow) => {
+    setSelectedRow(row);
+  };
+
+  const handleCloseModal = () => {
+    setSelectedRow(null);
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-100 dark:bg-slate-900 text-slate-800 dark:text-slate-200 transition-colors duration-300">
+      <main className="container mx-auto p-4 md:p-8">
+        <header className="text-center mb-8">
+            <div className="inline-flex items-center gap-3 mb-2">
+                <FileSpreadsheetIcon className="w-10 h-10 text-emerald-500" />
+                <h1 className="text-4xl font-bold tracking-tight text-slate-900 dark:text-white">
+                    Excel Wyszukiwarka Danych
+                </h1>
+            </div>
+            <p className="text-lg text-slate-600 dark:text-slate-400">
+                Wgraj plik Excel, aby błyskawicznie przeszukiwać jego zawartość.
+            </p>
+        </header>
+
+        {error && (
+            <div className="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded-md shadow-md" role="alert">
+                <p className="font-bold">Wystąpił błąd</p>
+                <p>{error}</p>
+            </div>
+        )}
+
+        {data.length === 0 ? (
+            <FileUpload onFileProcessed={handleFileProcessed} isLoading={isLoading} />
+        ) : (
+            <div className="space-y-6">
+                <div className="bg-white dark:bg-slate-800 p-6 rounded-lg shadow-lg border border-slate-200 dark:border-slate-700">
+                    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div>
+                            <h2 className="text-2xl font-semibold text-slate-900 dark:text-white">Załadowana baza danych</h2>
+                            <p className="text-slate-500 dark:text-slate-400 mt-1">Plik: <span className="font-medium text-emerald-600 dark:text-emerald-400">{fileName}</span></p>
+                            <p className="text-slate-500 dark:text-slate-400">Znaleziono {data.length} wierszy.</p>
+                        </div>
+                        <button 
+                            onClick={resetState}
+                            className="flex items-center gap-2 bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-semibold py-2 px-4 rounded-lg transition-all duration-200 shadow-sm"
+                        >
+                            <UploadCloudIcon className="w-5 h-5"/>
+                            Wgraj nowy plik
+                        </button>
+                    </div>
+                </div>
+
+                <div className="sticky top-4 z-10">
+                  <SearchBar 
+                      searchTerm={searchTerm} 
+                      setSearchTerm={setSearchTerm}
+                      placeholder={`Przeszukaj ${data.length} wierszy...`}
+                      columns={headers}
+                      selectedColumn={searchColumn}
+                      onColumnChange={setSearchColumn}
+                  />
+                </div>
+                
+                <DataTable headers={headers} data={filteredData} searchTerm={searchTerm} onRowClick={handleRowClick} />
+            </div>
+        )}
+      </main>
+      
+      <DetailsModal row={selectedRow} onClose={handleCloseModal} />
+
+       <footer className="text-center p-4 text-sm text-slate-500 dark:text-slate-400">
+        Zbudowane z React, TypeScript i Tailwind CSS.
+      </footer>
+    </div>
+  );
+};
+
+export default App;

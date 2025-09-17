@@ -1,0 +1,5 @@
+{
+  "name": "Excel Wyszukiwarka Danych",
+  "description": "Aplikacja internetowa, która umożliwia wgranie pliku Excel, tworzy z niego bazę danych i pozwala na przeszukiwanie jej zawartości po słowach kluczowych.",
+  "requestFramePermissions": []
+}
