@@ -4,7 +4,8 @@ import FileUpload from './components/FileUpload';
 import DataTable from './components/DataTable';
 import SearchBar from './components/SearchBar';
 import DetailsModal from './components/DetailsModal';
-import { FileSpreadsheetIcon, SearchIcon, TableIcon, UploadCloudIcon } from './components/Icons';
+import InfoModal from './components/InfoModal';
+import { FileSpreadsheetIcon, SearchIcon, TableIcon, UploadCloudIcon, InfoIcon } from './components/Icons';
 
 // This makes TypeScript aware of the XLSX object from the CDN
 declare var XLSX: any;
@@ -18,6 +19,7 @@ const App: React.FC = () => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [fileName, setFileName] = useState<string>('');
   const [selectedRow, setSelectedRow] = useState<ExcelRow | null>(null);
+  const [isInfoModalOpen, setIsInfoModalOpen] = useState<boolean>(false);
 
   const handleFileProcessed = useCallback((file: File) => {
     setIsLoading(true);
@@ -102,7 +104,7 @@ const App: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-100 dark:bg-slate-900 text-slate-800 dark:text-slate-200 transition-colors duration-300">
       <main className="container mx-auto p-4 md:p-8">
-        <header className="text-center mb-8">
+        <header className="relative text-center mb-8">
             <div className="inline-flex items-center gap-3 mb-2">
                 <FileSpreadsheetIcon className="w-10 h-10 text-emerald-500" />
                 <h1 className="text-4xl font-bold tracking-tight text-slate-900 dark:text-white">
@@ -112,6 +114,13 @@ const App: React.FC = () => {
             <p className="text-lg text-slate-600 dark:text-slate-400">
                 Wgraj plik Excel, aby błyskawicznie przeszukiwać jego zawartość.
             </p>
+            <button
+                onClick={() => setIsInfoModalOpen(true)}
+                className="absolute top-0 right-0 p-2 text-slate-500 hover:text-emerald-500 dark:text-slate-400 dark:hover:text-emerald-400 transition-colors rounded-full hover:bg-slate-200 dark:hover:bg-slate-700"
+                aria-label="Informacje o aplikacji"
+            >
+                <InfoIcon className="w-6 h-6" />
+            </button>
         </header>
 
         {error && (
@@ -158,10 +167,11 @@ const App: React.FC = () => {
         )}
       </main>
       
-      <DetailsModal row={selectedRow} onClose={handleCloseModal} />
+      <DetailsModal row={selectedRow} onClose={handleCloseModal} searchTerm={searchTerm} />
+      <InfoModal isOpen={isInfoModalOpen} onClose={() => setIsInfoModalOpen(false)} />
 
        <footer className="text-center p-4 text-sm text-slate-500 dark:text-slate-400">
-        Zbudowane z React, TypeScript i Tailwind CSS.
+        Stworzone przez <a href="https://www.linkedin.com/company/bim-partner/" target="_blank" rel="noopener noreferrer" className="font-medium text-emerald-600 dark:text-emerald-400 hover:underline">BIM PARTNER</a>. Wszelkie prawa zastrzeżone.
       </footer>
     </div>
   );

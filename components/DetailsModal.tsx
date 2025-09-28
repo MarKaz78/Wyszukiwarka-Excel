@@ -5,9 +5,35 @@ import { XIcon } from './Icons';
 interface DetailsModalProps {
   row: ExcelRow | null;
   onClose: () => void;
+  searchTerm?: string;
 }
 
-const DetailsModal: React.FC<DetailsModalProps> = ({ row, onClose }) => {
+// Helper component to highlight search matches
+const Highlight: React.FC<{ text: string; highlight: string }> = React.memo(({ text, highlight }) => {
+  if (!highlight.trim()) {
+    return <>{text}</>;
+  }
+  // Escape special characters in the highlight string for regex
+  const escapedHighlight = highlight.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
+  const regex = new RegExp(`(${escapedHighlight})`, 'gi');
+  const parts = String(text).split(regex);
+  
+  return (
+    <>
+      {parts.map((part, i) =>
+        part.toLowerCase() === highlight.toLowerCase() ? (
+          <mark key={i} className="bg-emerald-200 dark:bg-emerald-800 text-slate-900 dark:text-slate-100 rounded p-0 m-0">
+            {part}
+          </mark>
+        ) : (
+          part
+        )
+      )}
+    </>
+  );
+});
+
+const DetailsModal: React.FC<DetailsModalProps> = ({ row, onClose, searchTerm = '' }) => {
   if (!row) {
     return null;
   }
@@ -58,7 +84,7 @@ const DetailsModal: React.FC<DetailsModalProps> = ({ row, onClose }) => {
               <div key={key} className="py-3 grid grid-cols-1 sm:grid-cols-3 sm:gap-4">
                 <dt className="text-sm font-medium text-slate-500 dark:text-slate-400 break-words">{key}</dt>
                 <dd className="mt-1 text-sm text-slate-900 dark:text-slate-100 sm:mt-0 sm:col-span-2 break-words">
-                  {String(value)}
+                  <Highlight text={String(value)} highlight={searchTerm} />
                 </dd>
               </div>
             ))}

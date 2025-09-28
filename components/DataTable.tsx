@@ -9,8 +9,34 @@ interface DataTableProps {
   onRowClick: (row: ExcelRow) => void;
 }
 
+// Helper component to highlight search matches
+const Highlight: React.FC<{ text: string; highlight: string }> = React.memo(({ text, highlight }) => {
+  if (!highlight.trim()) {
+    return <>{text}</>;
+  }
+  // Escape special characters in the highlight string for regex
+  const escapedHighlight = highlight.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
+  const regex = new RegExp(`(${escapedHighlight})`, 'gi');
+  const parts = String(text).split(regex);
+  
+  return (
+    <>
+      {parts.map((part, i) =>
+        part.toLowerCase() === highlight.toLowerCase() ? (
+          <mark key={i} className="bg-emerald-200 dark:bg-emerald-800 text-slate-900 dark:text-slate-100 rounded p-0 m-0">
+            {part}
+          </mark>
+        ) : (
+          part
+        )
+      )}
+    </>
+  );
+});
+
+
 const DataTable: React.FC<DataTableProps> = ({ headers, data, searchTerm, onRowClick }) => {
-    if (data.length === 0) {
+    if (data.length === 0 && searchTerm) {
         return (
             <div className="bg-white dark:bg-slate-800 p-8 rounded-lg shadow-lg text-center border border-slate-200 dark:border-slate-700">
                 <SearchXIcon className="w-16 h-16 mx-auto text-slate-400 dark:text-slate-500 mb-4" />
@@ -45,7 +71,7 @@ const DataTable: React.FC<DataTableProps> = ({ headers, data, searchTerm, onRowC
                         >
                             {headers.map((header, cellIndex) => (
                                 <td key={`${rowIndex}-${cellIndex}`} className="px-6 py-4 text-slate-800 dark:text-slate-200 whitespace-nowrap">
-                                    {String(row[header])}
+                                    <Highlight text={String(row[header])} highlight={searchTerm} />
                                 </td>
                             ))}
                         </tr>
