@@ -1,12 +1,17 @@
 import React from 'react';
 import { XIcon, FileSpreadsheetIcon } from './Icons';
+import { useLanguage } from '../LanguageContext';
 
 interface InfoModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
+const APP_VERSION = "1.3.0";
+
 const InfoModal: React.FC<InfoModalProps> = ({ isOpen, onClose }) => {
+  const { t } = useLanguage();
+
   if (!isOpen) {
     return null;
   }
@@ -41,38 +46,40 @@ const InfoModal: React.FC<InfoModalProps> = ({ isOpen, onClose }) => {
             <div className="flex items-center gap-3">
                 <FileSpreadsheetIcon className="w-6 h-6 text-emerald-500" />
                 <h3 id="info-modal-title" className="text-xl font-semibold text-slate-900 dark:text-white">
-                    O Aplikacji
+                    {t('aboutApp')}
                 </h3>
             </div>
           <button
             onClick={onClose}
             className="text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-600 hover:text-slate-900 dark:hover:text-white rounded-lg text-sm p-1.5 ml-auto inline-flex items-center transition-colors"
-            aria-label="Zamknij"
+            aria-label={t('close')}
           >
             <XIcon className="w-5 h-5" />
-            <span className="sr-only">Zamknij modal</span>
+            <span className="sr-only">{t('closeModal')}</span>
           </button>
         </div>
 
         <div className="p-6 space-y-6 text-slate-600 dark:text-slate-300 max-h-[70vh] overflow-y-auto">
-            <p className="text-base">
-                <strong className="text-slate-800 dark:text-slate-100">Excel Wyszukiwarka Danych</strong> to proste, ale potężne narzędzie do szybkiego przeszukiwania plików Excel, działające w całości w Twojej przeglądarce.
-            </p>
+            <p className="text-base" dangerouslySetInnerHTML={{ __html: t('intro') }} />
 
             <div>
-                <h4 className="text-lg font-semibold mb-2 text-slate-800 dark:text-slate-100">Jak to działa?</h4>
+                <h4 className="text-lg font-semibold mb-2 text-slate-800 dark:text-slate-100">{t('howItWorks')}</h4>
                 <ol className="list-decimal list-inside space-y-2">
-                    <li><strong>Wgraj plik:</strong> Przeciągnij i upuść plik Excel (.xlsx, .xls) lub kliknij, aby go wybrać.</li>
-                    <li><strong>Przeszukuj:</strong> Wpisz szukaną frazę w pasku wyszukiwania. Możesz przeszukiwać wszystkie kolumny naraz lub wybrać jedną konkretną.</li>
-                    <li><strong>Zobacz szczegóły:</strong> Kliknij na dowolny wiersz w tabeli, aby zobaczyć wszystkie jego dane w osobnym oknie.</li>
+                    <li dangerouslySetInnerHTML={{ __html: t('step1') }} />
+                    <li dangerouslySetInnerHTML={{ __html: t('step2') }} />
+                    <li dangerouslySetInnerHTML={{ __html: t('step3') }} />
                 </ol>
             </div>
 
+            <div>
+                <h4 className="text-lg font-semibold mb-2 text-slate-800 dark:text-slate-100">{t('changelog')}</h4>
+                <p className="text-sm text-slate-500 dark:text-slate-400 mb-2">{t('version')}: {APP_VERSION}</p>
+                <div className="text-sm" dangerouslySetInnerHTML={{ __html: t('changelogContent') }} />
+            </div>
+
              <div>
-                <h4 className="text-lg font-semibold mb-2 text-slate-800 dark:text-slate-100">Prywatność i Bezpieczeństwo</h4>
-                <p>
-                    Twoje dane są bezpieczne. Plik jest przetwarzany <strong className="text-emerald-600 dark:text-emerald-400">w całości w Twojej przeglądarce</strong> i żadne informacje nie są wysyłane na zewnętrzny serwer.
-                </p>
+                <h4 className="text-lg font-semibold mb-2 text-slate-800 dark:text-slate-100">{t('privacy')}</h4>
+                <p dangerouslySetInnerHTML={{ __html: t('privacyText') }} />
             </div>
         </div>
 
@@ -81,7 +88,7 @@ const InfoModal: React.FC<InfoModalProps> = ({ isOpen, onClose }) => {
             onClick={onClose}
             className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-5 rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 dark:focus:ring-offset-slate-800"
           >
-            Rozumiem
+            {t('gotIt')}
           </button>
         </div>
       </div>

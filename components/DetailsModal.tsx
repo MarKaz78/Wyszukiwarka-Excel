@@ -1,6 +1,8 @@
-import React from 'react';
+
+import React, { useState, useMemo, useEffect } from 'react';
 import { ExcelRow } from '../types';
-import { XIcon } from './Icons';
+import { XIcon, CopyIcon, CheckIcon } from './Icons';
+import { useLanguage } from '../LanguageContext';
 
 interface DetailsModalProps {
   row: ExcelRow | null;
@@ -34,12 +36,13 @@ const Highlight: React.FC<{ text: string; highlight: string }> = React.memo(({ t
 });
 
 const DetailsModal: React.FC<DetailsModalProps> = ({ row, onClose, searchTerm = '' }) => {
-  if (!row) {
-    return null;
-  }
+  const { t } = useLanguage();
+  const [separator, setSeparator] = useState(' / ');
+  const [isCopied, setIsCopied] = useState(false);
+  const separators = [' / ', ' - ', '_', ':'];
 
   // Effect to handle Escape key press
-  React.useEffect(() => {
+  useEffect(() => {
     const handleEsc = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         onClose();
@@ -51,6 +54,54 @@ const DetailsModal: React.FC<DetailsModalProps> = ({ row, onClose, searchTerm = 
       window.removeEventListener('keydown', handleEsc);
     };
   }, [onClose]);
+
+  const compositeCode = useMemo(() => {
+    if (!row) return null;
+
+    const keys = Object.keys(row);
+
+    const findValue = (patterns: string[]): string | null => {
+        const lowerCaseKeys = keys.map(k => ({ original: k, lower: k.toLowerCase() }));
+        for (const pattern of patterns) {
+            const foundKey = lowerCaseKeys.find(k => k.lower.includes(pattern));
+            if (foundKey) {
+                const value = row[foundKey.original];
+                return value !== null && value !== undefined ? String(value) : null;
+            }
+        }
+        return null;
+    };
+
+    const part1 = findValue(['nazwa', 'name', 'element']);
+    const part2 = findValue(['rodzaj', 'materiał', 'kind', 'material', 'type']);
+    const part3 = findValue(['typ', 'wymiar', 'dimension', 'size']);
+
+    const parts = [part1, part2, part3].filter(Boolean);
+
+    if (parts.length > 0) {
+        return parts.join(separator);
+    }
+    
+    // Fallback if no specific keys are found
+    const firstValue = Object.values(row)[0];
+    return firstValue ? String(firstValue) : null;
+  }, [row, separator]);
+
+  const handleCopy = () => {
+    if (compositeCode) {
+        navigator.clipboard.writeText(compositeCode).then(() => {
+            setIsCopied(true);
+            setTimeout(() => setIsCopied(false), 2000); // Reset after 2 seconds
+        }, (err) => {
+            console.error('Copy failed:', err);
+        });
+    }
+  };
+
+
+  if (!row) {
+    return null;
+  }
 
   return (
     <div 
@@ -66,19 +117,72 @@ const DetailsModal: React.FC<DetailsModalProps> = ({ row, onClose, searchTerm = 
       >
         <div className="flex justify-between items-center p-5 border-b border-slate-200 dark:border-slate-700">
           <h3 id="modal-title" className="text-xl font-semibold text-slate-900 dark:text-white">
-            Szczegóły wiersza
+            {t('rowDetails')}
           </h3>
           <button 
             onClick={onClose} 
             className="text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-600 hover:text-slate-900 dark:hover:text-white rounded-lg text-sm p-1.5 ml-auto inline-flex items-center transition-colors"
-            aria-label="Zamknij"
+            aria-label={t('close')}
           >
             <XIcon className="w-5 h-5" />
-            <span className="sr-only">Zamknij modal</span>
+            <span className="sr-only">{t('closeModal')}</span>
           </button>
         </div>
         
         <div className="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
+          {compositeCode && (
+            <div className="mb-6 p-4 bg-slate-100 dark:bg-slate-700/50 rounded-lg border border-slate-200 dark:border-slate-600">
+                <div className="flex justify-between items-center">
+                    <h4 className="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                        {t('identifier')}
+                    </h4>
+                     <div className="flex items-center gap-1">
+                        <span className="text-xs text-slate-500 dark:text-slate-400 mr-2">{t('separator')}:</span>
+                        {separators.map(sep => (
+                            <button
+                                key={sep}
+                                onClick={(e) => { e.stopPropagation(); setSeparator(sep); }}
+                                className={`px-2 py-0.5 text-sm rounded font-mono transition-colors ${
+                                    separator === sep 
+                                        ? 'bg-emerald-500 text-white shadow-sm' 
+                                        : 'bg-slate-200 dark:bg-slate-600 text-slate-600 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-500'
+                                }`}
+                                aria-label={t('setSeparator', { sep: sep.trim() })}
+                            >
+                                {sep.trim() === '' ? '/' : sep.trim()}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+                <div className="mt-2 flex items-center justify-between gap-4">
+                    <p className="flex-1 text-lg font-bold text-emerald-600 dark:text-emerald-400 break-words">
+                        {compositeCode}
+                    </p>
+                    <button
+                        onClick={handleCopy}
+                        disabled={isCopied}
+                        className={`flex items-center gap-2 text-sm font-medium py-1.5 px-3 rounded-md transition-all duration-200 ${
+                            isCopied
+                                ? 'bg-green-500 text-white cursor-default'
+                                : 'bg-slate-200 dark:bg-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-500'
+                        }`}
+                        aria-label={t('copyCode')}
+                    >
+                        {isCopied ? (
+                            <>
+                                <CheckIcon className="w-4 h-4" />
+                                <span>{t('copied')}</span>
+                            </>
+                        ) : (
+                             <>
+                                <CopyIcon className="w-4 h-4" />
+                                <span>{t('copy')}</span>
+                            </>
+                        )}
+                    </button>
+                </div>
+            </div>
+          )}
           <dl className="-my-3 divide-y divide-slate-200 dark:divide-slate-700">
             {Object.entries(row).map(([key, value]) => (
               <div key={key} className="py-3 grid grid-cols-1 sm:grid-cols-3 sm:gap-4">
@@ -96,7 +200,7 @@ const DetailsModal: React.FC<DetailsModalProps> = ({ row, onClose, searchTerm = 
             onClick={onClose}
             className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-5 rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 dark:focus:ring-offset-slate-800"
           >
-            Zamknij
+            {t('close')}
           </button>
         </div>
       </div>

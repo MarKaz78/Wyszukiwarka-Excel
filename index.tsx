@@ -1,16 +1,21 @@
-
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
+import { LanguageProvider } from './LanguageContext';
+import { ThemeProvider } from './ThemeContext';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {
-  throw new Error("Nie można znaleźć elementu root do montowania aplikacji");
+  throw new Error("Cannot find root element to mount the application");
 }
 
 const root = ReactDOM.createRoot(rootElement);
 root.render(
   <React.StrictMode>
-    <App />
+    <ThemeProvider>
+      <LanguageProvider>
+          <App />
+      </LanguageProvider>
+    </ThemeProvider>
   </React.StrictMode>
 );

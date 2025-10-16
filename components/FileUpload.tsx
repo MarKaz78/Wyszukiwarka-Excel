@@ -1,5 +1,7 @@
+
 import React, { useState, useCallback, useRef } from 'react';
 import { UploadCloudIcon, LoaderIcon, DownloadIcon } from './Icons';
+import { useLanguage } from '../LanguageContext';
 
 interface FileUploadProps {
   onFileProcessed: (file: File) => void;
@@ -10,6 +12,7 @@ interface FileUploadProps {
 declare var XLSX: any;
 
 const FileUpload: React.FC<FileUploadProps> = ({ onFileProcessed, isLoading }) => {
+  const { t } = useLanguage();
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -49,28 +52,28 @@ const FileUpload: React.FC<FileUploadProps> = ({ onFileProcessed, isLoading }) =
     fileInputRef.current?.click();
   };
 
-  const handleDownloadSample = (e: React.MouseEvent<HTMLButtonElement>) => {
+  const handleDownloadSample = () => {
     const sampleData = [
-      { "ID Elementu": "WALL-001", "Nazwa": "Ściana nośna", "Materiał": "Beton C25/30", "Objętość (m3)": 12.5, "Kondygnacja": "Parter" },
-      { "ID Elementu": "WIN-001", "Nazwa": "Okno fasadowe", "Materiał": "Aluminium", "Szerokość (mm)": 1500, "Wysokość (mm)": 1200 },
-      { "ID Elementu": "DOOR-001", "Nazwa": "Drzwi wejściowe", "Materiał": "Stal", "Szerokość (mm)": 900, "Wysokość (mm)": 2100 },
-      { "ID Elementu": "BEAM-001", "Nazwa": "Belka stropowa", "Materiał": "Stal S235JR", "Długość (m)": 6.0, "Kondygnacja": "Parter" },
-      { "ID Elementu": "SLAB-001", "Nazwa": "Płyta stropowa", "Materiał": "Beton C25/30", "Powierzchnia (m2)": 50.0, "Kondygnacja": "Parter" },
+      { [t('sampleId')]: "WALL-001", [t('sampleName')]: t('sampleWall'), [t('sampleMaterial')]: t('sampleConcrete'), [t('sampleVolume')]: 12.5, [t('sampleFloor')]: t('sampleFloorValue') },
+      { [t('sampleId')]: "WIN-001", [t('sampleName')]: t('sampleWindow'), [t('sampleMaterial')]: t('sampleAluminum'), [t('sampleWidth')]: 1500, [t('sampleHeight')]: 1200 },
+      { [t('sampleId')]: "DOOR-001", [t('sampleName')]: t('sampleDoor'), [t('sampleMaterial')]: t('sampleSteel'), [t('sampleWidth')]: 900, [t('sampleHeight')]: 2100 },
+      { [t('sampleId')]: "BEAM-001", [t('sampleName')]: t('sampleBeam'), [t('sampleMaterial')]: t('sampleSteelS235JR'), [t('sampleLength')]: 6.0, [t('sampleFloor')]: t('sampleFloorValue') },
+      { [t('sampleId')]: "SLAB-001", [t('sampleName')]: t('sampleSlab'), [t('sampleMaterial')]: t('sampleConcrete'), [t('sampleArea')]: 50.0, [t('sampleFloor')]: t('sampleFloorValue') },
     ];
     
     try {
       const worksheet = XLSX.utils.json_to_sheet(sampleData);
       const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, "Przykładowe Dane");
+      XLSX.utils.book_append_sheet(workbook, worksheet, t('sampleDataSheetName'));
       
       const columnWidths = Object.keys(sampleData[0]).map(key => ({
           wch: Math.max(key.length, ...sampleData.map(row => String(row[key as keyof typeof row]).length)) + 2
       }));
       worksheet['!cols'] = columnWidths;
 
-      XLSX.writeFile(workbook, "przykladowy_plik_schematu.xlsx");
+      XLSX.writeFile(workbook, t('sampleFileName'));
     } catch (error) {
-        console.error("Błąd podczas generowania przykładowego pliku:", error);
+        console.error(t('errorGeneratingSample'), error);
     }
   };
 
@@ -104,28 +107,28 @@ const FileUpload: React.FC<FileUploadProps> = ({ onFileProcessed, isLoading }) =
           {isLoading ? (
               <>
                 <LoaderIcon className="w-16 h-16 text-emerald-500 animate-spin mb-4" />
-                <h3 className="text-xl font-semibold text-slate-700 dark:text-slate-300">Przetwarzanie pliku...</h3>
-                <p className="text-slate-500 dark:text-slate-400 mt-1">To może potrwać chwilę.</p>
+                <h3 className="text-xl font-semibold text-slate-700 dark:text-slate-300">{t('processingFile')}</h3>
+                <p className="text-slate-500 dark:text-slate-400 mt-1">{t('pleaseWait')}</p>
               </>
           ) : (
             <>
               <UploadCloudIcon className={`w-16 h-16 mb-4 transition-colors ${isDragging ? 'text-emerald-500' : 'text-slate-400 dark:text-slate-500'}`} />
               <h3 className="text-xl font-semibold text-slate-700 dark:text-slate-300">
-                <span className="text-emerald-500">Kliknij, aby wgrać</span> lub przeciągnij i upuść
+                <span className="text-emerald-500">{t('clickToUpload')}</span> {t('dragAndDrop')}
               </h3>
-              <p className="text-slate-500 dark:text-slate-400 mt-1">Obsługiwane formaty: XLSX, XLS, CSV</p>
+              <p className="text-slate-500 dark:text-slate-400 mt-1">{t('supportedFormats')}</p>
             </>
           )}
         </div>
         <div className="text-center mt-6">
-            <p className="text-sm text-slate-500 dark:text-slate-400 mb-2">Nie wiesz jak zacząć? Sprawdź poprawny format danych.</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mb-2">{t('howToStart')}</p>
             <button
                 onClick={handleDownloadSample}
                 disabled={isLoading}
                 className="inline-flex items-center gap-2 text-sm text-emerald-600 dark:text-emerald-400 hover:underline font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
                 <DownloadIcon className="w-4 h-4" />
-                <span>Pobierz przykładowy plik schematu (.xlsx)</span>
+                <span>{t('downloadSample')}</span>
             </button>
         </div>
     </div>

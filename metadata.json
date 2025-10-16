@@ -1,5 +1,5 @@
 {
-  "name": "Excel Wyszukiwarka Danych",
-  "description": "Aplikacja internetowa, która umożliwia wgranie pliku Excel, tworzy z niego bazę danych i pozwala na przeszukiwanie jej zawartości po słowach kluczowych.",
+  "name": "Excel Wyszukiwarka Danych PRO",
+  "description": "A web application that allows you to upload an Excel file, create a database from it, and search its content using keywords. / Aplikacja internetowa, która umożliwia wgranie pliku Excel, tworzy z niego bazę danych i pozwala na przeszukiwanie jej zawartości po słowach kluczowych.",
   "requestFramePermissions": []
 }
