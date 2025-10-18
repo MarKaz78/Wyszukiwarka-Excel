@@ -1,13 +1,15 @@
-
 import React, { useState, useMemo, useEffect } from 'react';
 import { ExcelRow } from '../types';
-import { XIcon, CopyIcon, CheckIcon } from './Icons';
+import { XIcon, CopyIcon, CheckIcon, SettingsIcon } from './Icons';
 import { useLanguage } from '../LanguageContext';
 
 interface DetailsModalProps {
   row: ExcelRow | null;
   onClose: () => void;
   searchTerm?: string;
+  headers: string[];
+  identifierColumns: string[];
+  onIdentifierColumnsChange: (columns: string[]) => void;
 }
 
 // Helper component to highlight search matches
@@ -35,10 +37,11 @@ const Highlight: React.FC<{ text: string; highlight: string }> = React.memo(({ t
   );
 });
 
-const DetailsModal: React.FC<DetailsModalProps> = ({ row, onClose, searchTerm = '' }) => {
+const DetailsModal: React.FC<DetailsModalProps> = ({ row, onClose, searchTerm = '', headers, identifierColumns, onIdentifierColumnsChange }) => {
   const { t } = useLanguage();
   const [separator, setSeparator] = useState(' / ');
   const [isCopied, setIsCopied] = useState(false);
+  const [isCustomizing, setIsCustomizing] = useState(false);
   const separators = [' / ', ' - ', '_', ':'];
 
   // Effect to handle Escape key press
@@ -58,34 +61,20 @@ const DetailsModal: React.FC<DetailsModalProps> = ({ row, onClose, searchTerm = 
   const compositeCode = useMemo(() => {
     if (!row) return null;
 
-    const keys = Object.keys(row);
-
-    const findValue = (patterns: string[]): string | null => {
-        const lowerCaseKeys = keys.map(k => ({ original: k, lower: k.toLowerCase() }));
-        for (const pattern of patterns) {
-            const foundKey = lowerCaseKeys.find(k => k.lower.includes(pattern));
-            if (foundKey) {
-                const value = row[foundKey.original];
-                return value !== null && value !== undefined ? String(value) : null;
-            }
-        }
-        return null;
-    };
-
-    const part1 = findValue(['nazwa', 'name', 'element']);
-    const part2 = findValue(['rodzaj', 'materiał', 'kind', 'material', 'type']);
-    const part3 = findValue(['typ', 'wymiar', 'dimension', 'size']);
-
-    const parts = [part1, part2, part3].filter(Boolean);
+    const parts = identifierColumns
+      .map(col => row[col])
+      .filter(value => value !== null && value !== undefined && String(value).trim() !== '')
+      .map(String);
 
     if (parts.length > 0) {
-        return parts.join(separator);
+      return parts.join(separator);
     }
-    
-    // Fallback if no specific keys are found
+
+    // Fallback if no columns are selected or produce no values
     const firstValue = Object.values(row)[0];
     return firstValue ? String(firstValue) : null;
-  }, [row, separator]);
+  }, [row, separator, identifierColumns]);
+
 
   const handleCopy = () => {
     if (compositeCode) {
@@ -96,6 +85,13 @@ const DetailsModal: React.FC<DetailsModalProps> = ({ row, onClose, searchTerm = 
             console.error('Copy failed:', err);
         });
     }
+  };
+  
+  const handleColumnToggle = (columnName: string) => {
+    const newSelection = identifierColumns.includes(columnName)
+        ? identifierColumns.filter(c => c !== columnName)
+        : [...identifierColumns, columnName];
+    onIdentifierColumnsChange(newSelection);
   };
 
 
@@ -130,13 +126,12 @@ const DetailsModal: React.FC<DetailsModalProps> = ({ row, onClose, searchTerm = 
         </div>
         
         <div className="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
-          {compositeCode && (
-            <div className="mb-6 p-4 bg-slate-100 dark:bg-slate-700/50 rounded-lg border border-slate-200 dark:border-slate-600">
-                <div className="flex justify-between items-center">
+          <div className="mb-6 p-4 bg-slate-100 dark:bg-slate-700/50 rounded-lg border border-slate-200 dark:border-slate-600">
+                <div className="flex justify-between items-start sm:items-center flex-col sm:flex-row gap-2">
                     <h4 className="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                         {t('identifier')}
                     </h4>
-                     <div className="flex items-center gap-1">
+                     <div className="flex items-center gap-2">
                         <span className="text-xs text-slate-500 dark:text-slate-400 mr-2">{t('separator')}:</span>
                         {separators.map(sep => (
                             <button
@@ -152,11 +147,16 @@ const DetailsModal: React.FC<DetailsModalProps> = ({ row, onClose, searchTerm = 
                                 {sep.trim() === '' ? '/' : sep.trim()}
                             </button>
                         ))}
+                        <button onClick={() => setIsCustomizing(!isCustomizing)} className="flex items-center gap-1.5 text-sm text-slate-500 hover:text-emerald-600 dark:text-slate-400 dark:hover:text-emerald-400 transition-colors ml-2" aria-expanded={isCustomizing}>
+                            <SettingsIcon className="w-4 h-4" />
+                            <span>{t('customizeIdentifier')}</span>
+                        </button>
                     </div>
                 </div>
+
                 <div className="mt-2 flex items-center justify-between gap-4">
                     <p className="flex-1 text-lg font-bold text-emerald-600 dark:text-emerald-400 break-words">
-                        {compositeCode}
+                        {compositeCode || "..."}
                     </p>
                     <button
                         onClick={handleCopy}
@@ -181,8 +181,29 @@ const DetailsModal: React.FC<DetailsModalProps> = ({ row, onClose, searchTerm = 
                         )}
                     </button>
                 </div>
+
+                {isCustomizing && (
+                    <div className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-600 animate-fadeInDown">
+                        <h5 className="text-sm font-medium text-slate-700 dark:text-slate-200 mb-3">{t('selectIdentifierColumns')}</h5>
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-48 overflow-y-auto pr-2">
+                            {headers.map(header => (
+                                <label key={header} className="flex items-center gap-2 p-2 rounded-md bg-white dark:bg-slate-600/50 hover:bg-slate-50 dark:hover:bg-slate-600 cursor-pointer text-sm transition-colors">
+                                    <input
+                                        type="checkbox"
+                                        checked={identifierColumns.includes(header)}
+                                        onChange={() => handleColumnToggle(header)}
+                                        className="w-4 h-4 rounded text-emerald-600 bg-slate-100 border-slate-300 focus:ring-emerald-500 dark:focus:ring-emerald-600 dark:ring-offset-slate-800 focus:ring-2 dark:bg-slate-700 dark:border-slate-600"
+                                    />
+                                    <span className="text-slate-800 dark:text-slate-200 truncate" title={header}>{header}</span>
+                                </label>
+                            ))}
+                        </div>
+                        {identifierColumns.length === 0 && (
+                            <p className="text-xs text-amber-600 dark:text-amber-400 mt-3">{t('noColumnsSelected')}</p>
+                        )}
+                    </div>
+                )}
             </div>
-          )}
           <dl className="-my-3 divide-y divide-slate-200 dark:divide-slate-700">
             {Object.entries(row).map(([key, value]) => (
               <div key={key} className="py-3 grid grid-cols-1 sm:grid-cols-3 sm:gap-4">

@@ -7,7 +7,7 @@ interface InfoModalProps {
   onClose: () => void;
 }
 
-const APP_VERSION = "1.3.0";
+const APP_VERSION = "1.5.0";
 
 const InfoModal: React.FC<InfoModalProps> = ({ isOpen, onClose }) => {
   const { t } = useLanguage();

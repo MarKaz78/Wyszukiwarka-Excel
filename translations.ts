@@ -11,6 +11,8 @@ export const translations = {
     uploadNewFile: "Wgraj nowy plik",
     searchPlaceholder: "Przeszukaj {count} wierszy...",
     footer: 'Stworzone przez <a href="https://www.linkedin.com/company/bim-partner/" target="_blank" rel="noopener noreferrer" class="font-medium text-emerald-600 dark:text-emerald-400 hover:underline">BIM PARTNER</a>. Wszelkie prawa zastrzeżone.',
+    sheet: "Arkusz",
+    selectSheet: "Wybierz arkusz",
     // FileUpload.tsx
     processingFile: "Przetwarzanie pliku...",
     pleaseWait: "To może potrwać chwilę.",
@@ -44,6 +46,9 @@ export const translations = {
     copy: "Kopiuj",
     copied: "Skopiowano",
     copyCode: "Kopiuj kod",
+    customizeIdentifier: "Dostosuj",
+    selectIdentifierColumns: "Wybierz kolumny dla identyfikatora",
+    noColumnsSelected: "Nie wybrano kolumn. Identyfikator użyje pierwszej kolumny jako domyślnej.",
     // InfoModal.tsx
     aboutApp: "O Aplikacji",
     intro: "<strong>Excel wyszukiwarka danych</strong> to proste, ale potężne narzędzie do szybkiego przeszukiwania plików Excel, działające w całości w Twojej przeglądarce.",
@@ -58,7 +63,9 @@ export const translations = {
     changelog: "Historia zmian",
     changelogContent: `
         <ul class="list-disc list-inside space-y-1">
-            <li><strong>v1.3.0 (Aktualna):</strong> Dodano tryb ciemny i przełącznik motywów.</li>
+            <li><strong>v1.5.0 (Aktualna):</strong> Wprowadzono możliwość personalizacji kolumn używanych do tworzenia unikalnego identyfikatora dla każdego wiersza.</li>
+            <li><strong>v1.4.0:</strong> Dodano obsługę wielu arkuszy Excel z nową nawigacją w formie zakładek, na wzór oryginalnego interfejsu programu Excel.</li>
+            <li><strong>v1.3.0:</strong> Dodano tryb ciemny i przełącznik motywów.</li>
             <li><strong>v1.2.0:</strong> Dodano język hiszpański.</li>
             <li><strong>v1.1.0:</strong> Dodano język angielski i przełącznik języków.</li>
             <li><strong>v1.0.0:</strong> Pierwsze wydanie aplikacji.</li>
@@ -103,6 +110,8 @@ export const translations = {
     uploadNewFile: "Upload new file",
     searchPlaceholder: "Search through {count} rows...",
     footer: 'Created by <a href="https://www.linkedin.com/company/bim-partner/" target="_blank" rel="noopener noreferrer" class="font-medium text-emerald-600 dark:text-emerald-400 hover:underline">BIM PARTNER</a>. All rights reserved.',
+    sheet: "Sheet",
+    selectSheet: "Select a sheet",
     // FileUpload.tsx
     processingFile: "Processing file...",
     pleaseWait: "This may take a moment.",
@@ -136,6 +145,9 @@ export const translations = {
     copy: "Copy",
     copied: "Copied",
     copyCode: "Copy code",
+    customizeIdentifier: "Customize",
+    selectIdentifierColumns: "Select columns for identifier",
+    noColumnsSelected: "No columns selected. Identifier will use the first column as a fallback.",
     // InfoModal.tsx
     aboutApp: "About The Application",
     intro: "<strong>Excel data searcher</strong> is a simple yet powerful tool for quickly searching Excel files, running entirely in your browser.",
@@ -150,7 +162,9 @@ export const translations = {
     changelog: "Changelog",
     changelogContent: `
         <ul class="list-disc list-inside space-y-1">
-            <li><strong>v1.3.0 (Current):</strong> Added dark mode and a theme switcher.</li>
+            <li><strong>v1.5.0 (Current):</strong> Introduced the ability to customize the columns used to create the unique identifier for each row.</li>
+            <li><strong>v1.4.0:</strong> Added support for multiple Excel sheets with a new tab-based navigation, similar to the original Excel interface.</li>
+            <li><strong>v1.3.0:</strong> Added dark mode and a theme switcher.</li>
             <li><strong>v1.2.0:</strong> Added Spanish language support.</li>
             <li><strong>v1.1.0:</strong> Added English language support and a language switcher.</li>
             <li><strong>v1.0.0:</strong> Initial release of the application.</li>
@@ -195,6 +209,8 @@ export const translations = {
     uploadNewFile: "Subir nuevo archivo",
     searchPlaceholder: "Buscar en {count} filas...",
     footer: 'Creado por <a href="https://www.linkedin.com/company/bim-partner/" target="_blank" rel="noopener noreferrer" class="font-medium text-emerald-600 dark:text-emerald-400 hover:underline">BIM PARTNER</a>. Todos los derechos reservados.',
+    sheet: "Hoja",
+    selectSheet: "Selecciona una hoja",
     // FileUpload.tsx
     processingFile: "Procesando archivo...",
     pleaseWait: "Esto puede tardar un momento.",
@@ -228,6 +244,9 @@ export const translations = {
     copy: "Copiar",
     copied: "Copiado",
     copyCode: "Copiar código",
+    customizeIdentifier: "Personalizar",
+    selectIdentifierColumns: "Seleccionar columnas para el identificador",
+    noColumnsSelected: "No se han seleccionado columnas. El identificador usará la primera columna como alternativa.",
     // InfoModal.tsx
     aboutApp: "Acerca de la Aplicación",
     intro: "<strong>Buscador de datos de Excel</strong> es una herramienta simple pero potente para buscar rápidamente en archivos de Excel, funcionando completamente en tu navegador.",
@@ -242,7 +261,9 @@ export const translations = {
     changelog: "Historial de cambios",
     changelogContent: `
         <ul class="list-disc list-inside space-y-1">
-            <li><strong>v1.3.0 (Actual):</strong> Añadido modo oscuro y un selector de tema.</li>
+            <li><strong>v1.5.0 (Actual):</strong> Se ha introducido la capacidad de personalizar las columnas utilizadas para crear el identificador único para cada fila.</li>
+            <li><strong>v1.4.0:</strong> Añadido soporte para múltiples hojas de Excel con una nueva navegación basada en pestañas, similar a la interfaz original de Excel.</li>
+            <li><strong>v1.3.0:</strong> Añadido modo oscuro y un selector de tema.</li>
             <li><strong>v1.2.0:</strong> Añadido soporte para el idioma español.</li>
             <li><strong>v1.1.0:</strong> Añadido soporte para el idioma inglés y un selector de idioma.</li>
             <li><strong>v1.0.0:</strong> Lanzamiento inicial de la aplicación.</li>
